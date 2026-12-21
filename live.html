@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봉사 기간 예산 현황</title>
+<style>
+:root{--ink:#1d1d1f;--sub:#6b6f76;--line:#e4e6ea;--bg:#f5f6f8;--card:#fff;--blue:#3b78c4;--red:#c0392b;--plan:#c9d0dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px;gap:16px}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+h1 small{font-weight:400;font-size:14px;color:var(--sub);margin-left:6px}
+.status{font-size:12px;color:var(--sub);text-align:right;line-height:1.6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e5b;margin-right:5px;vertical-align:1px}
+.dot.wait{background:#d9a21b}.dot.off{background:var(--red)}
+h2{font-size:15px;margin:26px 0 10px;padding-left:8px;border-left:3px solid var(--blue)}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.box span{font-size:12px;color:var(--sub)} .box b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.cap{font-size:12px;color:var(--sub);margin:0 0 8px}
+svg text{font-family:inherit}
+.funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+.fund{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;border-top:4px solid var(--c)}
+.fund h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.fund h3 em{font-style:normal;font-weight:400;font-size:12px;color:var(--sub)}
+.nums{display:flex;gap:18px;margin:6px 0 10px;font-size:12px;color:var(--sub)}
+.nums b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.nums .neg{color:var(--red)}
+.stack{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#d5dae3;margin-bottom:8px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--sub);margin-bottom:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+thead th{font-size:11.5px;color:var(--sub);font-weight:600;border-bottom:1px solid #c9cdd3}
+th:first-child,td:first-child{text-align:left}
+td.bar{width:110px}
+.track{width:100px;height:7px;background:#d5dae3;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+.fill{height:100%;background:var(--blue)} .fill.over{background:var(--red)}
+.pct{font-size:11px;color:var(--sub);margin-left:5px;display:inline-block;width:34px;text-align:right}
+tr.grp{cursor:pointer}
+tr.grp:hover td{background:#f8f9fb}
+tr.grp td:first-child::before{content:"";display:inline-block;width:0;height:0;border-left:5px solid #8b9099;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-right:7px;transition:transform .15s;vertical-align:1px}
+tr.grp.open td:first-child::before{transform:rotate(90deg)}
+tr.grp td:first-child i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
+tr.det td{padding:0;border-bottom:1px solid var(--line);background:#fafbfc}
+tr.det table{font-size:12px}
+tr.det table td{border-bottom:1px dashed #e8eaee;padding:5px 6px;color:#3a3d42}
+tr.det table tr:last-child td{border-bottom:none}
+tr.det td.desc,tr.det td.shop{text-align:left}
+tr.det .desc{white-space:normal;max-width:300px}
+tr.det .shop{color:var(--sub);white-space:normal}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:none}
+.neg{color:var(--red);font-weight:700}
+.muted{font-size:12px;color:var(--sub);margin-top:8px}
+ul{margin:0;padding-left:18px} li{margin:3px 0}
+.flash{animation:fl 2.2s ease-out}
+@keyframes fl{0%{background:#ffe58a}100%{background:transparent}}
+.err{background:#fdecea;border:1px solid #f5c2bd;color:#8a1f12;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:none}
+@media (max-width:640px){.boxes{grid-template-columns:1fr}.funds{grid-template-columns:1fr}header{flex-wrap:wrap;align-items:flex-start}header h1{flex-basis:100%}header a{margin-left:0!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>봉사 기간 예산 현황<small>12/20 ~ 12/26</small></h1>
+  <a href="./" style="margin-left:auto;margin-right:14px;font-size:13px;color:#3b78c4;text-decoration:none;font-weight:600">PDF 모양으로 보기 →</a>
+  <div class="status" id="status"><span class="dot wait"></span>장부 읽는 중</div>
+</header>
+<div class="err" id="err"></div>
+
+<div class="boxes">
+  <div class="box"><span>계획</span><b data-k="s.plan" id="sPlan">-</b></div>
+  <div class="box"><span>쓴 돈</span><b data-k="s.used" id="sUsed">-</b><span id="sPct"></span></div>
+  <div class="box" style="border:2px solid var(--blue)"><span>남은 돈</span><b data-k="s.left" id="sLeft">-</b><span id="sFood"></span></div>
+</div>
+
+<h2>사용 항목별: 얼마 남았나</h2>
+<div class="panel">
+  <p class="cap">막대 전체 길이 = 계획. <b>파랑 = 남은 돈, 회색 = 쓴 돈</b>, 빨강 = 계획보다 더 씀. 항공권(결제 완료)은 금액이 커서 그래프에서 뺐습니다.</p>
+  <div id="itemChart"></div>
+</div>
+
+<h2>돈 종류별: 얼마 남았나</h2>
+<p class="cap">항목 줄을 누르면 지출 건이 펼쳐집니다. 막대 전체 길이 = 한도(회비는 봉사 기간 계획, 후원금은 받은 돈). <b>색칠한 부분 = 남은 돈, 회색 = 쓴 돈</b>.</p>
+<div class="funds" id="funds"></div>
+
+<h2>확인할 것</h2>
+<div class="panel"><ul id="checks"></ul></div>
+<p class="muted" id="foot"></p>
+</div>
+
+<script>
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let version = '', prev = {}, open = new Set(), lastOk = 0;
+
+function itemChart(items) {
+  const rows = items.filter(i => i.chart);
+  const mx = Math.max(1, ...rows.map(i => Math.max(i.plan, i.used)));
+  const W = 1100, x0 = 96, bw = 700, rh = 36;
+  let s = `<svg viewBox="0 0 ${W} ${rows.length * rh}" width="100%">`;
+  rows.forEach((it, k) => {
+    const y = k * rh, left = it.plan - it.used, over = left < 0, len = Math.max(it.plan, it.used) / mx * bw, lw = Math.max(left, 0) / mx * bw;
+    s += `<text x="${x0 - 12}" y="${y + 20}" text-anchor="end" font-size="14" font-weight="600" fill="#1d1d1f">${esc(it.name)}</text>`;
+    s += `<rect x="${x0}" y="${y + 5}" width="${Math.max(len, 1)}" height="21" rx="3" fill="${over ? '#c0392b' : '#d5dae3'}"/>`;
+    if (left > 0) s += `<rect x="${x0}" y="${y + 5}" width="${Math.max(lw, 2)}" height="21" rx="3" fill="#3b78c4"/>`;
+    s += `<text x="${x0 + len + 9}" y="${y + 20}" font-size="14" fill="${over ? '#c0392b' : '#6b6f76'}">${over ? `계획보다 <tspan font-weight="700">${won(-left)}</tspan> 더 씀` : `남은 돈 <tspan font-weight="700" fill="#1d1d1f">${won(left)}</tspan>`} / ${won(it.plan)}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function bar(used, plan) {   // 색칠 = 남은 돈
+  const over = used > plan, p = plan > 0 ? Math.max(plan - used, 0) / plan * 100 : 0;
+  return `<span class="track"><span class="fill${over ? ' over' : ''}" style="display:block;width:${over ? 100 : p}%"></span></span><span class="pct">${over ? '초과' : plan > 0 ? p.toFixed(0) + '%' : '-'}</span>`;
+}
+
+function fundCard(f) {
+  const left = f.limit - f.used, nt = f.unit === 'NT$';
+  const mny = n => nt ? (n < 0 ? '-' : '') + 'NT$' + won(Math.abs(n)) : won(n);   // 후원금은 대만달러로 표시
+  const tail = nt ? '' : '원';
+  const base = Math.max(f.limit, f.used, 1);
+  const segs = left > 0 ? `<i style="width:${left / base * 100}%;background:${f.color}" title="남은 돈 ${mny(left)}${tail}"></i>` : '';
+  let rows = '';
+  f.items.forEach(g => {
+    const key = f.name + '|' + g.name, isOpen = open.has(key);
+    const gl = g.plan - g.used;
+    rows += `<tr class="grp${isOpen ? ' open' : ''}" data-key="${esc(key)}">
+      <td><i style="background:${g.color}"></i>${esc(g.name)} <span style="color:#9aa0a8;font-size:11px">${g.rows.length}건</span></td>
+      <td data-k="${esc(key)}.p">${g.plan ? mny(g.plan) : '-'}</td>
+      <td data-k="${esc(key)}.u">${mny(g.used)}</td>
+      <td data-k="${esc(key)}.l" class="${gl < 0 ? 'neg' : ''}">${g.plan || g.used ? mny(gl) : '-'}</td>
+      <td class="bar">${bar(g.used, g.plan)}</td></tr>`;
+    const det = g.rows.length ? g.rows.map(r => `<tr><td style="width:46px">${esc(r.date)}</td>
+        <td class="desc">${esc(r.desc)}</td><td class="shop">${esc(r.shop)}</td>
+        <td style="color:#9aa0a8;font-size:11px">${r.sheet === '지원금장부' ? '지원금' : r.sheet === '후원금' ? '후원금' : '회비'} No ${esc(r.no)}</td>
+        <td>${nt && r.twd ? mny(r.twd) + ' <span style="color:#9aa0a8;font-size:11px">' + won(r.amt) + '원</span>' : won(r.amt) + (nt ? '원 <span style="color:#9aa0a8;font-size:11px">환전 전</span>' : '')}</td></tr>`).join('') : '<tr><td style="color:#9aa0a8">아직 쓴 돈 없음</td></tr>';
+    rows += `<tr class="det" data-for="${esc(key)}" ${isOpen ? '' : 'hidden'}><td colspan="5"><table>${det}</table></td></tr>`;
+  });
+  rows += `<tr class="tot"><td>${f.name === '회비' ? '합계 (계획 기준)' : f.name === '후원금' ? '합계 (받은 돈 기준)' : '합계 (한도 기준)'}</td>
+    <td>${mny(f.limit)}</td><td data-k="${esc(f.name)}.u">${mny(f.used)}</td>
+    <td data-k="${esc(f.name)}.l" class="${left < 0 ? 'neg' : ''}">${mny(left)}</td><td class="bar">${bar(f.used, f.limit)}</td></tr>`;
+  const outside = f.outside && f.outside.count ? `<div class="muted">계획 밖(여행 기간 등) 회비 지출 ${f.outside.count}건 ${won(f.outside.amt)}원은 여기서 뺐습니다.</div>` : '';
+  const cash = f.cash_twd ? `<div class="muted">가지고 있는 현금 NT$${won(f.cash_twd)}(약 ${won(f.cash)}원): 식비·비상금</div>` : '';
+  return `<div class="fund" style="--c:${f.color}">
+    <h3>${esc(f.name === '회비' ? '회비 (봉사 기간 몫)' : f.name === '후원금' ? '후원금 (따로 보관)' : f.name)}<em>${f.name === '회비' ? '계획' : f.name === '후원금' ? '받은 돈' : '한도'} ${mny(f.limit)}${tail}</em></h3>
+    <div class="nums"><div>남은 돈<b style="font-size:22px" class="${left < 0 ? 'neg' : ''}">${mny(left)}${tail}</b>${nt ? '<span style="font-size:11px;color:#9aa0a8">약 ' + won(f.krw_left) + '원</span>' : ''}</div><div>남은 비율<b style="font-size:22px">${f.limit ? (left / f.limit * 100).toFixed(0) : '0'}%</b></div>
+      <div>쓴 돈<b style="font-size:22px;font-weight:400">${mny(f.used)}</b></div></div>
+    <div class="stack">${segs}</div>
+    <table><thead><tr><th>항목</th><th>계획</th><th>쓴 돈</th><th>남은 돈</th><th>남은 비율</th></tr></thead><tbody>${rows}</tbody></table>
+    ${cash}${outside}</div>`;
+}
+
+function render(d) {
+  const s = d.summary;
+  document.getElementById('sPlan').textContent = won(s.plan) + '원';
+  document.getElementById('sUsed').textContent = won(s.used) + '원';
+  document.getElementById('sPct').textContent = (s.plan ? (s.used / s.plan * 100).toFixed(1) : 0) + '%';
+  document.getElementById('sLeft').textContent = won(s.left) + '원';
+  document.getElementById('sFood').textContent = '이 가운데 식비 ' + won(s.food_left) + '원';
+  document.getElementById('itemChart').innerHTML = itemChart(d.items);
+  document.getElementById('funds').innerHTML = d.funds.map(fundCard).join('');
+  document.getElementById('checks').innerHTML = (d.checks.concat(d.warn || [])).map(c => `<li>${esc(c)}</li>`).join('');
+  const L = d.latest;
+  document.getElementById('foot').textContent = `${d.file} · 마지막 입력 ${L.date} ${L.desc} ${won(L.amt)}원`;
+  // 바뀐 숫자 깜빡이기
+  const now = {};
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k; now[k] = el.textContent;
+    if (k in prev && prev[k] !== el.textContent) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  });
+  prev = now;
+}
+
+document.addEventListener('click', e => {
+  const tr = e.target.closest('tr.grp'); if (!tr) return;
+  const key = tr.dataset.key, det = [...document.querySelectorAll('tr.det')].find(x => x.dataset.for === key);
+  if (open.has(key)) { open.delete(key); tr.classList.remove('open'); det.hidden = true; }
+  else { open.add(key); tr.classList.add('open'); det.hidden = false; }
+});
+
+function setStatus(kind, text) {
+  document.getElementById('status').innerHTML = `<span class="dot ${kind}"></span>${text}`;
+}
+
+async function poll() {
+  try {
+    const r = await fetch('data.json?v=' + encodeURIComponent(version), {cache: 'no-store'});
+    lastOk = Date.now();
+    if (r.status === 200) {
+      const d = await r.json();
+      const err = document.getElementById('err');
+      if (d.error) { err.textContent = d.error; err.style.display = 'block'; setStatus('off', '장부를 읽지 못함'); }
+      else {
+        err.style.display = 'none';
+        if (d.version !== version || d.status) { render(d); version = d.version; }
+        setStatus(d.status === 'saving' ? 'wait' : '', d.status === 'saving' ? '엑셀이 저장하는 중 · 잠시 뒤 다시 읽음'
+          : `${d.saved} 장부 기준 · 1분마다 다시 읽음`);
+      }
+    }
+  } catch (e) {
+    setStatus('off', '불러오지 못함 · 인터넷 연결 확인');
+  }
+  setTimeout(poll, 60000);
+}
+poll();
+</script>
+</body>
+</html>
